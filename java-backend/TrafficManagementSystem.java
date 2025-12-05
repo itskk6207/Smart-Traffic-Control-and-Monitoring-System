@@ -1,100 +1,149 @@
 package com.traffic.management;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.*;
 
-/**
- * Main class for the Traffic Management System
- * This would be the core Java backend that powers the system
+/*
+ * Smart Traffic Control and Monitoring System
+ * Improved Version with:
+ * - Auto Traffic Simulation
+ * - Manual Signal Control
+ * - Emergency Mode
+ * - High Traffic Detection
+ * - Real-time Updates
  */
+
 public class TrafficManagementSystem {
+
     private final Map<Direction, Integer> trafficCounts;
-    private final Map<Direction, Boolean> trafficLights; // true = green, false = red
+    private final Map<Direction, Boolean> trafficLights;
     private final List<TrafficRecord> trafficHistory;
+
     private final Random random;
+    private final ScheduledExecutorService scheduler;
+
     private boolean emergencyMode;
     private Direction emergencyDirection;
+
+    private boolean manualMode;
+
     private Direction prioritizedDirection;
-    private final ScheduledExecutorService scheduler;
+
     private final List<TrafficUpdateListener> listeners;
 
     public TrafficManagementSystem() {
+
         trafficCounts = new HashMap<>();
         trafficLights = new HashMap<>();
         trafficHistory = new ArrayList<>();
-        random = new Random();
-        emergencyMode = false;
-        emergencyDirection = null;
-        prioritizedDirection = null;
-        scheduler = Executors.newScheduledThreadPool(1);
+
         listeners = new ArrayList<>();
 
-        // Initialize traffic counts and lights
-        for (Direction direction : Direction.values()) {
-            trafficCounts.put(direction, 0);
-            trafficLights.put(direction, false); // All lights start as red
-        }
+        random = new Random();
 
-        // Start the automatic traffic simulation
+        scheduler = Executors.newScheduledThreadPool(1);
+
+        emergencyMode = false;
+        emergencyDirection = null;
+
+        manualMode = false;
+
+        prioritizedDirection = null;
+
+        initializeSystem();
+
         startTrafficSimulation();
     }
 
     /**
-     * Starts the traffic simulation that runs every second
+     * Initialize traffic counts and signals
+     */
+    private void initializeSystem() {
+
+        for (Direction direction : Direction.values()) {
+
+            // Random starting traffic
+            trafficCounts.put(direction, random.nextInt(50) + 20);
+
+            // NORTH starts GREEN
+            if (direction == Direction.NORTH) {
+                trafficLights.put(direction, true);
+            } else {
+                trafficLights.put(direction, false);
+            }
+        }
+    }
+
+    /**
+     * Starts automatic simulation
      */
     private void startTrafficSimulation() {
+
         scheduler.scheduleAtFixedRate(() -> {
+
             updateTrafficCounts();
+
             checkForHighTraffic();
+
             notifyListeners();
+
         }, 0, 1, TimeUnit.SECONDS);
     }
 
     /**
-     * Updates the traffic counts based on simulation logic
+     * Simulate traffic movement
      */
     private void updateTrafficCounts() {
+
         for (Direction direction : Direction.values()) {
-            // Skip if traffic light is red and not in emergency mode
-            if (!trafficLights.get(direction) && !(emergencyMode && direction == emergencyDirection)) {
-                continue;
+
+            boolean isGreen = trafficLights.get(direction);
+
+            // Red signal = traffic increases
+            if (!isGreen) {
+
+                int increase = random.nextInt(5) + 1;
+
+                trafficCounts.put(
+                        direction,
+                        trafficCounts.get(direction) + increase
+                );
             }
 
-            // If emergency mode is active, prioritize the emergency direction
-            if (emergencyMode && direction == emergencyDirection) {
-                // Decrease traffic in emergency direction more rapidly
-                int decrease = random.nextInt(3) + 2;
-                int currentCount = trafficCounts.get(direction);
-                trafficCounts.put(direction, Math.max(0, currentCount - decrease));
-            }
-            // If there's a prioritized direction due to high traffic
-            else if (prioritizedDirection != null && direction == prioritizedDirection) {
-                // Decrease traffic in prioritized direction more rapidly
-                int decrease = random.nextInt(3) + 1;
-                int currentCount = trafficCounts.get(direction);
-                trafficCounts.put(direction, Math.max(0, currentCount - decrease));
-            }
-            // Normal traffic flow simulation
+            // Green signal = traffic decreases
             else {
-                int change = random.nextInt(3);
-                int currentCount = trafficCounts.get(direction);
 
-                // 60% chance of increase, 40% chance of decrease
-                if (random.nextDouble() < 0.6) {
-                    trafficCounts.put(direction, currentCount + change);
-                } else {
-                    trafficCounts.put(direction, Math.max(0, currentCount - change));
-                }
+                int decrease = random.nextInt(5) + 1;
+
+                trafficCounts.put(
+                        direction,
+                        Math.max(
+                                0,
+                                trafficCounts.get(direction) - decrease
+                        )
+                );
+            }
+
+            // Emergency mode clears traffic faster
+            if (emergencyMode && direction == emergencyDirection) {
+
+                int current = trafficCounts.get(direction);
+
+                trafficCounts.put(
+                        direction,
+                        Math.max(0, current - 10)
+                );
             }
         }
 
-        // Add current state to history
+        saveTrafficHistory();
+    }
+
+    /**
+     * Save traffic history
+     */
+    private void saveTrafficHistory() {
+
         TrafficRecord record = new TrafficRecord(
                 trafficCounts.get(Direction.NORTH),
                 trafficCounts.get(Direction.SOUTH),
@@ -104,174 +153,239 @@ public class TrafficManagementSystem {
 
         trafficHistory.add(record);
 
-        // Keep only the last 60 records (1 minute of data)
+        // Keep only last 60 records
         if (trafficHistory.size() > 60) {
             trafficHistory.remove(0);
         }
     }
 
     /**
-     * Checks for high traffic in any direction and prioritizes it
+     * Automatically prioritize high traffic
      */
     private void checkForHighTraffic() {
-        if (emergencyMode) {
-            // Don't change prioritization during emergency
+
+        // Skip if manual mode enabled
+        if (manualMode) {
             return;
         }
 
-        Direction highestTrafficDirection = null;
-        int highestTrafficCount = 0;
-        int threshold = 20; // Threshold for high traffic
+        // Skip during emergency mode
+        if (emergencyMode) {
+            return;
+        }
+
+        Direction highestDirection = null;
+
+        int highestCount = 0;
 
         for (Direction direction : Direction.values()) {
+
             int count = trafficCounts.get(direction);
-            if (count > threshold && count > highestTrafficCount) {
-                highestTrafficCount = count;
-                highestTrafficDirection = direction;
+
+            if (count > highestCount) {
+
+                highestCount = count;
+
+                highestDirection = direction;
             }
         }
 
-        // Set the prioritized direction
-        prioritizedDirection = highestTrafficDirection;
+        prioritizedDirection = highestDirection;
 
-        // If we have a prioritized direction, set its light to green
-        if (prioritizedDirection != null) {
-            for (Direction direction : Direction.values()) {
-                trafficLights.put(direction, direction == prioritizedDirection);
-            }
+        // Set highest traffic direction GREEN
+        for (Direction direction : Direction.values()) {
+
+            trafficLights.put(
+                    direction,
+                    direction == prioritizedDirection
+            );
         }
     }
 
     /**
-     * Manually adds a vehicle to a specific direction
-     */
-    public void addVehicle(Direction direction) {
-        trafficCounts.put(direction, trafficCounts.get(direction) + 1);
-        notifyListeners();
-    }
-
-    /**
-     * Sets the traffic light for a direction
+     * Manual traffic signal control
      */
     public void setTrafficLight(Direction direction, boolean isGreen) {
-        // If in emergency mode, only allow changing the emergency direction
-        if (emergencyMode && direction != emergencyDirection) {
-            return;
+
+        // Enable manual mode automatically
+        manualMode = true;
+
+        if (isGreen) {
+
+            // Only one GREEN at a time
+            for (Direction dir : Direction.values()) {
+                trafficLights.put(dir, false);
+            }
         }
 
         trafficLights.put(direction, isGreen);
+
         notifyListeners();
     }
 
     /**
-     * Activates emergency mode for a specific direction
+     * Enable manual mode
+     */
+    public void enableManualMode() {
+        manualMode = true;
+    }
+
+    /**
+     * Disable manual mode
+     */
+    public void disableManualMode() {
+        manualMode = false;
+    }
+
+    /**
+     * Add vehicle manually
+     */
+    public void addVehicle(Direction direction) {
+
+        trafficCounts.put(
+                direction,
+                trafficCounts.get(direction) + 1
+        );
+
+        notifyListeners();
+    }
+
+    /**
+     * Emergency vehicle handling
      */
     public void activateEmergency(Direction direction) {
+
         emergencyMode = true;
+
         emergencyDirection = direction;
 
-        // Set all lights to red except the emergency direction
+        // All RED except emergency direction
         for (Direction dir : Direction.values()) {
-            trafficLights.put(dir, dir == direction);
+
+            trafficLights.put(
+                    dir,
+                    dir == direction
+            );
         }
 
         notifyListeners();
     }
 
     /**
-     * Clears the emergency mode
+     * Clear emergency
      */
     public void clearEmergency() {
+
         emergencyMode = false;
+
         emergencyDirection = null;
 
-        // Reset traffic  {
-        emergencyMode = false;
-        emergencyDirection = null;
-
-        // Reset traffic lights to default state
-        for (Direction dir : Direction.values()) {
-            trafficLights.put(dir, false);
-        }
+        // Return to auto mode
+        manualMode = false;
 
         notifyListeners();
     }
 
     /**
-     * Calculates the flow rates for each direction in vehicles per hour
+     * Flow rate calculation
      */
     public Map<String, Integer> calculateFlowRates() {
+
         Map<String, Integer> flowRates = new HashMap<>();
 
-        // Calculate hourly rates based on current counts
-        // In a real system, this would use historical data for more accuracy
         for (Direction direction : Direction.values()) {
+
             int count = trafficCounts.get(direction);
-            // Simulate hourly rate (count * random factor * 3600 seconds)
-            int hourlyRate = (int) (count * (1 + random.nextDouble() * 0.5) * 3.6);
-            flowRates.put(direction.name().toLowerCase(), hourlyRate);
+
+            int hourlyRate = count * (random.nextInt(5) + 5);
+
+            flowRates.put(
+                    direction.name().toLowerCase(),
+                    hourlyRate
+            );
         }
 
         return flowRates;
     }
 
     /**
-     * Gets the total number of vehicles in the system
+     * Total vehicles
      */
     public int getTotalVehicles() {
+
         int total = 0;
+
         for (int count : trafficCounts.values()) {
             total += count;
         }
+
         return total;
     }
 
     /**
-     * Adds a listener for traffic updates
+     * Add listeners
      */
     public void addListener(TrafficUpdateListener listener) {
         listeners.add(listener);
     }
 
     /**
-     * Removes a listener
+     * Remove listeners
      */
     public void removeListener(TrafficUpdateListener listener) {
         listeners.remove(listener);
     }
 
     /**
-     * Notifies all listeners of traffic updates
+     * Notify frontend/UI
      */
     private void notifyListeners() {
+
         Map<String, Boolean> lightStatus = new HashMap<>();
+
         for (Map.Entry<Direction, Boolean> entry : trafficLights.entrySet()) {
-            lightStatus.put(entry.getKey().name().toLowerCase(), entry.getValue());
+
+            lightStatus.put(
+                    entry.getKey().name().toLowerCase(),
+                    entry.getValue()
+            );
         }
 
-        String prioritizedDir = prioritizedDirection != null ?
-                prioritizedDirection.name().toLowerCase() : "";
+        String prioritizedDir =
+                prioritizedDirection != null
+                        ? prioritizedDirection.name().toLowerCase()
+                        : "";
 
         TrafficData data = new TrafficData(
+
                 trafficCounts.get(Direction.NORTH),
                 trafficCounts.get(Direction.SOUTH),
                 trafficCounts.get(Direction.EAST),
                 trafficCounts.get(Direction.WEST),
+
                 emergencyMode,
-                emergencyDirection != null ? emergencyDirection.name().toLowerCase() : "",
+
+                emergencyDirection != null
+                        ? emergencyDirection.name().toLowerCase()
+                        : "",
+
                 calculateFlowRates(),
+
                 lightStatus,
+
                 prioritizedDir,
+
                 new ArrayList<>(trafficHistory)
         );
 
         for (TrafficUpdateListener listener : listeners) {
+
             listener.onTrafficUpdate(data);
         }
     }
 
     /**
-     * Shuts down the traffic management system
+     * Shutdown system
      */
     public void shutdown() {
         scheduler.shutdown();
