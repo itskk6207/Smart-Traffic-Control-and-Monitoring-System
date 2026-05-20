@@ -1,111 +1,179 @@
-Smart Traffic Control and Monitoring System
-An intelligent traffic management solution designed to monitor, analyze, and optimize urban traffic flow using AI-powered monitoring, real-time analytics, and smart signal control.
+# 🚦 Smart Traffic Control and Monitoring System
 
-🚦 Project Overview
-The Smart Traffic Control and Monitoring System is developed to reduce traffic congestion, improve road safety, and provide efficient traffic signal management through modern technologies such as:
-Artificial Intelligence (AI)
-Real-Time Traffic Monitoring
-Sensor-Based Vehicle Detection
-Data Visualization Dashboard
-WebSocket Real-Time Updates
-Smart Traffic Signal Automation
+A modern real-time Smart Traffic Control and Monitoring System developed using **Next.js, React, TypeScript, and Tailwind CSS**.
 
-This system helps traffic authorities monitor live traffic conditions and automatically adjust traffic signals based on vehicle density.
+This project simulates intelligent traffic management with:
 
-✨ Features
-📡 Real-time traffic monitoring
-🚗 Vehicle density detection
-🤖 AI-based traffic signal optimization
-📊 Live traffic analytics dashboard
-🔔 Emergency vehicle priority handling
-🌐 WebSocket-based real-time communication
-📈 Dynamic traffic data visualization
-🛣️ Multi-road traffic management support
+- Automatic signal rotation
+- Manual traffic signal control
+- Emergency vehicle prioritization
+- Live traffic simulation
+- Real-time dashboard updates
 
-🛠️ Technologies Used
-Frontend
-React.js
-Next.js
-TypeScript
-Tailwind CSS
-Backend
-Java
-WebSocket Server
-Other Tools
-Git & GitHub
-Node.js
-AI-based traffic algorithms
+---
 
-📂 Project Structure
-Bash
+# 🚀 Live Demo
+
+🔗 https://smart-traffic-control-and-monitoring-system-l4h9sweam.vercel.app/
+
+---
+
+# 📂 GitHub Repository
+
+🔗 https://github.com/itskk6207/Smart-Traffic-Control-and-Monitoring-System
+
+---
+
+# ✨ Features
+
+- 🚦 Automatic Traffic Signal Rotation
+- 🎛 Manual Signal Control
+- 🚑 Emergency Vehicle Priority System
+- 📈 Real-Time Traffic Simulation
+- 🚗 Dynamic Vehicle Count Updates
+- 📊 Traffic Analytics Dashboard
+- 📱 Responsive User Interface
+- ⚡ Fast Deployment using Vercel
+- 🎨 Modern UI with Tailwind CSS
+
+---
+
+# 🛠 Technologies Used
+
+| Technology | Purpose |
+|------------|----------|
+| Next.js | Frontend Framework |
+| React.js | UI Development |
+| TypeScript | Type Safety |
+| Tailwind CSS | Styling |
+| Lucide React | Icons |
+| Vercel | Deployment |
+| Git & GitHub | Version Control |
+
+---
+
+# ⚙️ How It Works
+
+## Automatic Traffic Control
+- Signals rotate automatically after fixed intervals.
+- Green signal traffic decreases.
+- Red signal traffic increases dynamically.
+
+## Manual Signal Control
+Users can manually switch traffic lights:
+- Red
+- Yellow
+- Green
+
+## Emergency Mode
+- Emergency vehicles get signal priority.
+- Other directions automatically switch to red.
+
+## Real-Time Simulation
+- Vehicle counts continuously update in real time.
+- Dashboard reflects live traffic conditions.
+
+---
+
+# 📸 Project Screenshots
+
+Add your screenshots here.
+
+Example:
+
+```md
+![Dashboard]<img width="1385" height="862" alt="image" src="https://github.com/user-attachments/assets/b9d9ff26-e967-4e7b-b331-8bd39e06674a" />
+
+```
+
+---
+
+# 📁 Project Structure
+
+```bash
 Smart-Traffic-Control-and-Monitoring-System/
 │
 ├── app/
+│   ├── page.tsx
+│   ├── layout.tsx
+│   └── globals.css
+│
 ├── components/
-├── java-backend/
-├── hooks/
-├── styles/
-├── lib/
-├── README.md
+│
+├── public/
+│
 ├── package.json
-└── tailwind.config.ts
-⚙️ Installation
-1️⃣ Clone Repository
-Bash
+│
+└── README.md
+```
 
+---
+
+# ▶️ Installation & Setup
+
+## Clone Repository
+
+```bash
 git clone https://github.com/itskk6207/Smart-Traffic-Control-and-Monitoring-System.git
-2️⃣ Navigate to Project
-Bash
+```
 
+## Move Into Project Folder
+
+```bash
 cd Smart-Traffic-Control-and-Monitoring-System
-3️⃣ Install Dependencies
-Bash
+```
 
-npm install
-4️⃣ Run Development Server
-Bash
+## Install Dependencies
 
+```bash
+npm install --legacy-peer-deps
+```
+
+## Run Development Server
+
+```bash
 npm run dev
-🚀 Future Improvements
-Machine Learning-based congestion prediction
+```
 
-CCTV camera integration
+## Open Browser
 
-Mobile application support
+```text
+http://localhost:3000
+```
 
-Cloud database integration
+---
 
-GPS tracking system
+# 🌐 Deployment
 
-Smart city integration
+The project is deployed using:
 
-📸 Screenshots
-(Add screenshots of dashboard and monitoring system here)
+- Vercel
+- GitHub
 
-🤝 Contribution
-Contributions are welcome.
+---
 
-Fork the repository
-Create a new branch
-Commit changes
-Push changes
-Open Pull Request
+# 🎯 Future Improvements
 
-📄 License
-This project is licensed under the MIT License.
+- 🔐 Authentication System
+- 🗺 Google Maps Integration
+- 🤖 AI Traffic Prediction
+- 📡 IoT Sensor Integration
+- 🛢 Database Support
+- 📈 Advanced Analytics Charts
+- 🌙 Dark Mode
+- 📹 CCTV Traffic Monitoring
 
-👨‍💻 Author
-Krishnkant
+---
+
+# 👨‍💻 Author
+
+## Krishnkant
 
 GitHub:
-itskk6207 GitHub Profile
+https://github.com/itskk6207
 
+---
 
+# 📄 License
 
-
-
-
-
-
-
-No file chosenNo file chosen
+This project is developed for educational and portfolio purposes.
